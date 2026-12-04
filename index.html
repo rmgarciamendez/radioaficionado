@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24272b">
+<meta name="apple-mobile-web-app-title" content="Práctica QSO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}[hidden]{display:none!important}img{max-width:100%}</style>
+</head><body>
+<title>Práctica QSO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hobby practice tool, warm and clear
+   IDEA a ham transceiver front panel: LCD with frequency, S-meter and a big PTT key
+   PICTURE the radio itself, live: S-meter moves when the other station talks, TX lights when you talk
+   COLOUR workshop grey ground, graphite radio, green-grey LCD, PTT red as the one accent
+   TYPE Share Tech Mono on the LCD only + Archivo
+   LAYOUT laptop: radio + turn + PTT left, log + reference right; phone: radio, turn, PTT, log, reference */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5de,#121314);--ink:light-dark(#17191b,#ecebe6);--soft:light-dark(#5b5f63,#a3a7ab);--card:light-dark(#f7f5f0,#1c1e21);--line:light-dark(#cfcac0,#34373b);--body:#24272b;--face:#2f3338;--lcd:#b9d8c3;--lcdink:#0f2a1c;--ptt:#d7372b;--ok:light-dark(#1d7f46,#5bc985);--bad:light-dark(#b8352a,#ff8274)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800}
+header p{margin:0 0 14px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 15px Archivo,sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.app{display:grid;gap:20px}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.radio{background:linear-gradient(#2c3035,var(--body));border-radius:18px;padding:14px;box-shadow:inset 0 1px 0 #4a5056,0 2px 0 #0003}
+.brand{display:flex;justify-content:space-between;color:#9aa1a8;font-size:13px;padding:0 4px 8px}
+.lcd{background:linear-gradient(#c6e3cf,var(--lcd));color:var(--lcdink);border-radius:8px;padding:10px 14px 12px;font-family:"Share Tech Mono",ui-monospace,monospace;box-shadow:inset 0 2px 6px #0004}
+.r1{display:flex;gap:14px;font-size:15px;align-items:center}
+.r1 .tx{margin-left:auto;padding:1px 8px;border-radius:4px;border:1.5px solid currentColor}
+.r1 .tx.on{background:var(--ptt);color:#fff;border-color:var(--ptt)}
+.freq{font-size:clamp(40px,9vw,58px);line-height:1.1;letter-spacing:.02em}
+.freq small{font-size:.45em}
+.sm{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;height:16px;margin-top:4px}
+.sm i{background:#0f2a1c22;border-radius:1px}
+.sm i.on{background:var(--lcdink)}
+.sm i.on.hi{background:#8b1d14}
+.ss{display:flex;justify-content:space-between;font-size:12px;margin-top:2px}
+.r2{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:16px;margin-top:6px}
+.keys{display:flex;align-items:center;gap:14px;margin-top:14px}
+.ptt{flex:none;width:96px;height:96px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ef5a4c,var(--ptt) 60%,#9d2218);color:#fff;font:800 20px Archivo,sans-serif;box-shadow:0 4px 0 #6d1710,inset 0 1px 0 #fff5;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ptt:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1710}
+.ptt.on{animation:pulse 1s infinite}
+.ptt:disabled{filter:grayscale(.8);opacity:.6}
+@keyframes pulse{50%{box-shadow:0 4px 0 #6d1710,0 0 0 10px #d7372b44}}
+@media(prefers-reduced-motion:reduce){.ptt.on{animation:none;outline:4px solid #d7372b88}}
+.live{color:#dfe3e6;font-size:15px;min-height:3em;margin:0}
+.live b{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.stepn{color:var(--soft);font-size:14px;margin:0}
+.card h2{font-size:22px;line-height:1.2;margin:2px 0 10px;letter-spacing:-.01em}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.checks li{display:flex;gap:8px;align-items:baseline}
+.checks li::before{content:"○";color:var(--soft);width:1em;flex:none}
+.checks li.ok::before{content:"✓";color:var(--ok);font-weight:800}
+.checks li.no::before{content:"✗";color:var(--bad);font-weight:800}
+.checks li.no{color:var(--bad)}
+details summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:32px}
+.ex{background:color-mix(in srgb,var(--lcd) 30%,var(--card));border-radius:8px;padding:10px 12px;margin:6px 0 0}
+.typed{display:flex;gap:8px;margin-top:12px}
+input,select{font:16px Archivo,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.btn{font:600 15px Archivo,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.red{background:var(--ptt);color:#fff;border-color:var(--ptt)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.score{font-weight:800}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:46vh;overflow-y:auto}
+.log li{padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.log li.me{background:color-mix(in srgb,var(--ptt) 9%,var(--card));margin-left:12%}
+.log li.dx{margin-right:12%}
+.log li.sys{background:none;border-style:dashed;color:var(--soft);text-align:center}
+.who{font-size:13px;font-weight:600;color:var(--soft);display:block}
+.side h3{margin:0 0 10px;font-size:19px}
+.phon{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px 12px;font-size:15px}
+.phon b{display:inline-block;width:1.4em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:800;white-space:nowrap}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.set label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+.tog{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)!important}
+.tog input{width:auto;min-height:0}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Práctica QSO</h1>
+  <p>Simulador de comunicados en fonía. La radio habla, vos respondés por el PTT.</p>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap app">
+  <div>
+    <div class="radio">
+      <div class="brand"><span>QSO TRAINER</span><span id="bandname">HF · 40 m</span></div>
+      <div class="lcd">
+        <div class="r1"><span id="mode">LSB</span><span id="vfo">VFO-A</span><span id="tx" class="tx">RX</span></div>
+        <div class="freq" id="freq">7.085<small>.00</small></div>
+        <div class="sm" id="sm"></div>
+        <div class="ss"><span>S1</span><span>3</span><span>5</span><span>7</span><span>9</span><span>+20</span><span>+40</span></div>
+        <div class="r2"><span>DX <b id="dx">------</b></span><span>YO <b id="me">------</b></span></div>
+      </div>
+      <div class="keys">
+        <button class="ptt" id="ptt" disabled>PTT</button>
+        <p class="live" id="live">Tocá “Encender” para empezar.</p>
+      </div>
+    </div>
+
+    <section class="card" id="turn">
+      <p class="stepn" id="stepn">Listo para empezar</p>
+      <h2 id="task">Encendé la radio y escuchá la banda.</h2>
+      <ul class="checks" id="checks"></ul>
+      <details id="hintbox"><summary>Ver un ejemplo</summary><p class="ex" id="hint"></p></details>
+      <div class="typed">
+        <input id="typed" placeholder="O escribí / dictá con el micrófono del teclado" autocomplete="off">
+        <button class="btn" id="send">Transmitir</button>
+      </div>
+      <div class="acts" id="acts"><button class="btn red" id="start">Encender</button></div>
+      <p class="note" id="mic"></p>
+    </section>
+
+    <details class="card">
+      <summary>Mis datos y ajustes</summary>
+      <div class="set">
+        <label>Tu indicativo<input id="mycall" value="LU3ABC" autocapitalize="characters"></label>
+        <label>Tu nombre<input id="myname" value="Rober"></label>
+        <label>Tu QTH<input id="myqth" value="Buenos Aires"></label>
+        <label>Velocidad de voz<input id="rate" type="range" min="0.7" max="1.3" step="0.05" value="1"></label>
+        <label class="tog"><input type="checkbox" id="showtxt" checked>Mostrar lo que dice el corresponsal</label>
+        <label class="tog"><input type="checkbox" id="noise" checked>Ruido de banda</label>
+      </div>
+      <p class="note">Indicativo, nombre y QTH vienen de ejemplo: poné los tuyos.</p>
+    </details>
+  </div>
+
+  <div class="side">
+    <section class="card" style="margin-top:0">
+      <h3>Comunicado</h3>
+      <ol class="log" id="log"><li class="sys">Todavía no hay nada en el log.</li></ol>
+    </section>
+    <details class="card" open>
+      <summary>Alfabeto fonético</summary>
+      <div class="phon" id="phon"></div>
+    </details>
+    <details class="card">
+      <summary>Reporte RS y códigos Q</summary>
+      <table><tbody>
+        <tr><td>R 1–5</td><td>Legibilidad. 5 = perfectamente legible.</td></tr>
+        <tr><td>S 1–9</td><td>Intensidad de señal, la del S-meter. “Cinco nueve” = legible y fuerte.</td></tr>
+        <tr><td>QTH</td><td>Ubicación de la estación.</td></tr>
+        <tr><td>QRZ</td><td>¿Quién me llama?</td></tr>
+        <tr><td>QSL</td><td>Recibido / confirmo. También la tarjeta de confirmación.</td></tr>
+        <tr><td>QRL</td><td>¿Está ocupada la frecuencia?</td></tr>
+        <tr><td>QRM / QRN</td><td>Interferencia de otras estaciones / ruido atmosférico.</td></tr>
+        <tr><td>QSB</td><td>La señal sube y baja (fading).</td></tr>
+        <tr><td>QSY</td><td>Cambio de frecuencia.</td></tr>
+        <tr><td>QRT</td><td>Dejo de transmitir, me retiro.</td></tr>
+        <tr><td>73</td><td>Saludos cordiales. Nunca “73s”.</td></tr>
+      </tbody></table>
+    </details>
+  </div>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PH={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Eco',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliet',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Víctor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
+const DW=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
+const PIN={alfa:'a',alpha:'a',bravo:'b',charlie:'c',charly:'c',chali:'c',delta:'d',eco:'e',echo:'e',foxtrot:'f',fox:'f',golf:'g',hotel:'h',india:'i',juliet:'j',julieta:'j',yuliet:'j',kilo:'k',lima:'l',mike:'m',maik:'m',maic:'m',november:'n',noviembre:'n',oscar:'o',papa:'p',quebec:'q',kebec:'q',quebeq:'q',romeo:'r',sierra:'s',tango:'t',uniform:'u',uniforme:'u',victor:'v',whiskey:'w',whisky:'w',wiski:'w',guiski:'w',xray:'x',yankee:'y',yanqui:'y',yanki:'y',zulu:'z'};
+DW.forEach((w,i)=>PIN[w]=String(i));PIN.una=PIN.un='1';
+$('phon').innerHTML=Object.entries(PH).map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('');
+for(let i=0;i<15;i++)$('sm').appendChild(document.createElement('i'));
+
+const spell=c=>c.split('').map(ch=>/\d/.test(ch)?DW[ch]:PH[ch]||ch).join(' ');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/x[\s-]?ray|equis ray|ex ray/g,'xray').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function parse(raw){
+  const n=norm(raw),words=n?n.split(' '):[];let segs=[],cur='',phon=0;
+  for(const w of words){
+    if(PIN[w]!==undefined){cur+=PIN[w];if(isNaN(PIN[w]))phon++;}
+    else if(/^[a-z0-9]+$/.test(w)&&(w.length===1||/\d/.test(w)))cur+=w;
+    else{if(cur)segs.push(cur);cur='';}
+  }
+  if(cur)segs.push(cur);
+  return {raw,n,words,segs,phon,flat:n.replace(/ /g,'')};
+}
+const callIn=(p,call)=>{const c=call.toLowerCase(),s=c.slice(2);return p.flat.includes(c)||p.segs.some(x=>x.includes(c)||(s.length>2&&x.includes(s)));};
+const T={
+  dx:{label:'Nombrás su indicativo',test:(p,c)=>callIn(p,c.dx.call)},
+  me:{label:'Das tu indicativo',test:(p,c)=>callIn(p,c.me.call)},
+  phon:{label:'Usás el alfabeto fonético',test:p=>p.phon>=3},
+  over:{label:'Pasás el cambio (“cambio”, “adelante”, “escuchando”)',test:p=>/\b(cambio|adelante|escuchando|escucho|pasando|over)\b/.test(p.n)},
+  rs:{label:'Das un reporte RS (ej. “cinco nueve”)',test:p=>/\b(5|cinco) ?([1-9]|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b|\b5[1-9]\b/.test(p.n)},
+  name:{label:'Decís tu nombre',test:(p,c)=>p.n.includes(norm(c.me.name).split(' ')[0])},
+  qth:{label:'Decís tu QTH',test:(p,c)=>p.n.includes(norm(c.me.qth).split(' ').filter(w=>w.length>3)[0]||norm(c.me.qth))},
+  thx:{label:'Agradecés el comunicado',test:p=>/gracias|agradezco|un placer|placer/.test(p.n)},
+  s73:{label:'Despedida con 73',test:p=>/\b73\b|setenta y tres/.test(p.n)},
+  cq:{label:'Decís CQ al menos dos veces',test:p=>(p.n.match(/\b(cq|c q|se ?cu|ce ?cu|si ?kiu|seq)\b/g)||[]).length>=2},
+  listen:{label:'Terminás “escuchando” o “cambio”',test:p=>/escuchando|escucho|cambio|adelante/.test(p.n)},
+  qrl:{label:'Preguntás si la frecuencia está en uso',test:p=>/qrl|ocupada|en uso|libre|alguien|usando/.test(p.n)},
+  sig:{label:'Le contás cómo lo recibís',test:p=>/senal|limpi|clar|fuerte|bien|5 ?9|cinco|full/.test(p.n)},
+  stby:{label:'Avisás que estás en escucha',test:p=>/escucha|monitor|qrv|en frecuencia|atento|alguien/.test(p.n)},
+  qsl:{label:'Confirmás (“QSL”, “copiado”, “recibido”)',test:p=>/qsl|q s l|copiado|recibido|gracias|cu ese ele/.test(p.n)},
+  ser:{label:'Pasás tu número de serie',test:(p,c)=>p.segs.some(x=>x.includes(String(c.serial)))||p.flat.includes(String(c.serial))},
+  short:{label:'Sos breve (concurso: solo lo necesario)',test:p=>p.words.length<=16},
+  spellit:{label:'Lo deletreás completo en fonético',test:(p,c)=>callIn(p,c.dx.call)&&p.phon>=c.dx.call.replace(/\d/g,'').length}
+};
+
+const ST=[
+ {p:'LU',city:['Córdoba','Rosario','Mendoza','Mar del Plata','Neuquén','Salta','La Plata','Bahía Blanca','Tucumán','Ushuaia']},
+ {p:'LW',city:['Paraná','Santa Fe','San Juan','Comodoro Rivadavia']},
+ {p:'CX',city:['Montevideo','Salto','Punta del Este']},
+ {p:'CE',city:['Santiago','Valparaíso','Concepción']}];
+const NAMES=['Carlos','Marta','Jorge','Silvia','Rubén','Ana','Osvaldo','Graciela','Hugo','Norma','Raúl','Laura'];
+function station(local){
+  const s=local?pick(ST.slice(0,2)):pick(ST),L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let suf='';for(let i=0;i<pick([2,3,3]);i++)suf+=pick(L);
+  return {call:s.p+(1+Math.floor(Math.random()*9))+suf,name:pick(NAMES),city:pick(s.city),rs:pick(['cinco nueve','cinco siete','cinco ocho','cuatro siete']),
+    rig:pick(['un Icom 7300','un Yaesu FT-891','un Kenwood TS-590','un equipo armado por mí']),pw:pick([100,50,25]),ant:pick(['un dipolo','una vertical','una Windom','una Yagi de tres elementos']),
+    serial:10+Math.floor(Math.random()*240),s:pick([7,8,9,9,10,12])};
+}
+const ID=c=>`${c.call}, ${spell(c.call)}`;
+
+const SC={
+ responder:{name:'Responder un CQ',band:'HF · 40 m',f:'7.085',fs:'.00',mode:'LSB',local:true,steps:[
+  {cor:c=>`CQ CQ CQ, CQ cuarenta metros, aquí ${ID(c.dx)}, llamando general y escuchando.`,
+   task:'Respondé al llamado: su indicativo una vez y el tuyo en fonético.',chk:['dx','me','phon','over'],
+   hint:c=>`${c.dx.call}, aquí ${spell(c.me.call)}, ${spell(c.me.call)}, cambio.`},
+  {cor:c=>`${c.me.call} de ${c.dx.call}, buenas noches y gracias por responder. Te recibo ${c.dx.rs}, ${c.dx.rs}. Mi nombre es ${c.dx.name}, QTH ${c.dx.city}. ¿Cómo me recibís? ${c.me.call} de ${c.dx.call}, cambio.`,
+   task:'Pasale tu reporte, tu nombre y tu QTH.',chk:['dx','me','rs','name','qth','over'],
+   hint:c=>`${c.dx.call} de ${c.me.call}. Gracias ${c.dx.name}, buenas noches. Te recibo cinco nueve, cinco nueve. Mi nombre es ${c.me.name}, QTH ${c.me.qth}. ${c.dx.call} de ${c.me.call}, cambio.`},
+  {cor:c=>`Todo QSL ${c.me.name}. Acá trabajo con ${c.dx.rig}, ${c.dx.pw} watts, antena ${c.dx.ant}. Muchas gracias por el comunicado, QSL vía buró. Setenta y tres y buenos DX. ${c.me.call} de ${c.dx.call}, cambio.`,
+   task:'Despedite: agradecé, 73 y cerrá con los dos indicativos.',chk:['thx','s73','dx','me'],
+   hint:c=>`QSL ${c.dx.name}, muchas gracias por el comunicado. Setenta y tres para vos y la familia. ${c.dx.call} de ${spell(c.me.call)}, final.`}],
+  outro:c=>`Setenta y tres ${c.me.name}. ${c.dx.call}, QRZ, ¿alguien más?`},
+ llamar:{name:'Llamar CQ',band:'HF · 80 m',f:'3.650',fs:'.00',mode:'LSB',local:true,steps:[
+  {cor:null,task:'Antes de llamar, preguntá si la frecuencia está en uso.',chk:['qrl','me'],
+   hint:c=>`¿Está en uso la frecuencia? Aquí ${c.me.call}.`},
+  {cor:()=>'',task:'Silencio: está libre. Llamá CQ tres veces con tu indicativo en fonético.',chk:['cq','me','phon','listen'],
+   hint:c=>`CQ CQ CQ, CQ ochenta metros, aquí ${spell(c.me.call)}, ${spell(c.me.call)}, llamando general y escuchando.`},
+  {cor:c=>`${c.me.call}, aquí ${ID(c.dx)}, cambio.`,
+   task:'Te contestaron. Confirmá su indicativo y pasá reporte, nombre y QTH.',chk:['dx','me','rs','name','qth','over'],
+   hint:c=>`${c.dx.call} de ${c.me.call}, gracias por contestar. Te recibo cinco ocho. Nombre ${c.me.name}, QTH ${c.me.qth}. ¿Cómo me recibís? Cambio.`},
+  {cor:c=>`QSL ${c.me.name}, todo copiado. Te recibo ${c.dx.rs}. Mi nombre es ${c.dx.name}, estoy en ${c.dx.city}. Te dejo porque tengo mucho QRM. Setenta y tres. ${c.me.call} de ${c.dx.call}, cambio.`,
+   task:'Cerrá el comunicado con agradecimiento, 73 e indicativos.',chk:['thx','s73','dx','me'],
+   hint:c=>`QSL ${c.dx.name}, gracias por el comunicado, setenta y tres. ${c.dx.call} de ${c.me.call}, QRZ.`}],
+  outro:c=>`Setenta y tres, ${c.dx.call} QRT.`},
+ repe:{name:'Repetidora 2 m',band:'VHF · 2 m',f:'146.880',fs:'',mode:'FM −600',local:true,steps:[
+  {cor:null,task:'Anunciá que estás en escucha en la repetidora.',chk:['me','stby'],
+   hint:c=>`${c.me.call} en escucha.`},
+  {cor:c=>`${c.me.call}, te contesta ${ID(c.dx)}. Buenas tardes, te recibo con muy buena señal. Operador ${c.dx.name}, móvil en ${c.dx.city}. Adelante.`,
+   task:'Saludá, contale cómo lo recibís y decí tu nombre.',chk:['dx','me','sig','name','over'],
+   hint:c=>`${c.dx.call}, buenas tardes ${c.dx.name}. Llegás limpio, muy buena señal. Operador ${c.me.name}, fijo en ${c.me.qth}. ${c.dx.call} de ${c.me.call}, adelante.`},
+  {cor:c=>`Excelente ${c.me.name}. Te dejo que estoy llegando a destino. Setenta y tres, ${c.dx.call} se retira.`,
+   task:'Despedite y identificate.',chk:['s73','me'],
+   hint:c=>`Setenta y tres ${c.dx.name}, buen viaje. ${c.me.call} queda en escucha.`}],
+  outro:()=>''},
+ concurso:{name:'Concurso',band:'HF · 20 m',f:'14.250',fs:'.00',mode:'USB',local:false,loop:true,steps:[
+  {cor:c=>`CQ concurso, CQ concurso, ${ID(c.dx)}, concurso.`,
+   task:'Respondé solo con tu indicativo en fonético, una vez.',chk:['me','phon','short'],
+   hint:c=>spell(c.me.call)},
+  {cor:c=>`${c.me.call}, cinco nueve ${String(c.dx.serial).padStart(3,'0').split('').map(d=>DW[d]).join(' ')}.`,
+   task:c=>`Confirmá y pasá tu intercambio: cinco nueve y tu número de serie ${String(c.serial).padStart(3,'0')}.`,chk:['qsl','rs','ser','short'],
+   hint:c=>`QSL, cinco nueve ${String(c.serial).padStart(3,'0').split('').map(d=>DW[d]).join(' ')}.`}],
+  outro:c=>`Gracias, ${c.dx.call} QRZ concurso.`},
+ fonetico:{name:'Fonético',band:'Ejercicio',f:'—.———',fs:'',mode:'DRILL',local:false,loop:true,steps:[
+  {cor:null,task:c=>`Deletreá en fonético: ${c.dx.call}`,chk:['spellit'],hint:c=>spell(c.dx.call)},
+  {cor:c=>`Ahora escuchá: ${spell(c.dx.call)}. Repito: ${spell(c.dx.call)}.`,task:'Escribí o decí el indicativo que escuchaste.',chk:['dx'],hint:c=>c.dx.call}],
+  outro:()=>''}
+};
+
+const S={sc:'responder',step:-1,ctx:null,ok:0,tot:0,tx:false,heard:'',partial:'',on:false,lastCor:''};
+const me=()=>({call:($('mycall').value||'LU3ABC').toUpperCase().replace(/[^A-Z0-9]/g,''),name:$('myname').value||'Rober',qth:$('myqth').value||'Buenos Aires'});
+try{const s=JSON.parse(localStorage.getItem('qso.me')||'null');if(s){$('mycall').value=s.call;$('myname').value=s.name;$('myqth').value=s.qth;}}catch(e){}
+['mycall','myname','myqth'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('qso.me',JSON.stringify(me()))}catch(e){}$('me').textContent=me().call;}));
+$('me').textContent=me().call;
+
+$('chips').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${k===S.sc}">${v.name}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||S.tx)return;S.sc=b.dataset.k;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));setDial();if(S.on)newQSO();});
+function setDial(){const v=SC[S.sc];$('freq').innerHTML=esc(v.f)+'<small>'+esc(v.fs)+'</small>';$('mode').textContent=v.mode;$('bandname').textContent=v.band;}
+setDial();
+
+/* audio: speech, noise, meter */
+let tts=null,dict=null,SR=window.SpeechRecognition||window.webkitSpeechRecognition,ac=null,ng=null,meterT=null,rec=null;
+(async()=>{if(window.claude&&claude.use){try{[tts,dict]=await Promise.all([claude.use('tts'),claude.use('dictation')]);}catch(e){}}micNote();})();
+function micNote(){$('mic').textContent=dict||SR?'PTT: tocá una vez para transmitir y otra vez para soltar.':'Este navegador no deja escuchar el micrófono desde la página: tocá el campo de texto y usá el micrófono del teclado del iPhone, después “Transmitir”.';$('ptt').hidden=!(dict||SR);}
+micNote();
+function noise(level){if(!ac||!$('noise').checked)level=0;if(ng)ng.gain.setTargetAtTime(level,ac.currentTime,.15);}
+function audioInit(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=ac.createBufferSource();src.buffer=b;src.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.6;ng=ac.createGain();ng.gain.value=0;src.connect(f).connect(ng).connect(ac.destination);src.start();}catch(e){ac=null}}
+$('noise').addEventListener('change',()=>noise(.012));
+function meter(lvl){clearInterval(meterT);const bars=[...$('sm').children];const draw=()=>{const v=Math.max(0,Math.min(15,lvl+Math.round(Math.random()*3-1.5)));bars.forEach((b,i)=>{b.className=i<v?(i>=9?'on hi':'on'):''});};draw();meterT=setInterval(draw,140);}
+meter(1);
+function say(text){
+  if(!text)return Promise.resolve();const rate=+$('rate').value;
+  if(tts)return tts.speak(text,{language:'es',rate}).catch(()=>{});
+  if(!window.speechSynthesis)return Promise.resolve();
+  return new Promise(res=>{const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices();u.voice=vs.find(v=>v.lang==='es-AR')||vs.find(v=>v.lang.startsWith('es'))||null;u.lang='es-AR';u.rate=rate;u.onend=u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,text.length*120+4000);});
+}
+async function receive(text){S.lastCor=text;noise(.05);meter(S.ctx.dx.s);$('tx').textContent='RX';$('ptt').disabled=true;$('live').textContent='Recibiendo…';
+  await say(text);meter(1);noise(.012);$('ptt').disabled=false;$('live').textContent='Tu turno.';}
+
+/* log */
+function log(cls,who,text,extra){const L=$('log');if(L.querySelector('.sys:only-child'))L.innerHTML='';const li=document.createElement('li');li.className=cls;
+  const w=document.createElement('span');w.className='who';w.textContent=who;li.appendChild(w);
+  if(cls==='dx'&&!$('showtxt').checked){const d=document.createElement('details');d.innerHTML='<summary>Texto oculto, tocá para ver</summary>';d.append(text);li.appendChild(d);}else li.append(text);
+  if(extra){const s=document.createElement('span');s.className='who';s.textContent=extra;li.appendChild(s);}L.appendChild(li);L.scrollTop=L.scrollHeight;}
+
+/* flow */
+const sc=()=>SC[S.sc],stp=()=>sc().steps[S.step];
+function newQSO(keep){const m=me();S.ctx={me:m,dx:station(sc().local),serial:keep&&S.ctx?S.ctx.serial+1:1};S.step=-1;if(!keep){S.ok=S.tot=0;$('log').innerHTML='';}
+  $('dx').textContent=S.sc==='fonetico'?S.ctx.dx.call:'------';$('me').textContent=m.call;next();}
+async function next(){
+  S.step++;const v=sc();
+  if(S.step>=v.steps.length){const o=v.outro(S.ctx);if(o){log('dx',S.ctx.dx.call,o);await receive(o);}
+    log('sys','',`Comunicado completo · ${S.ok} de ${S.tot} puntos`);
+    $('stepn').textContent='Terminado';$('task').innerHTML=`Muy bien. <span class="score">${S.ok}/${S.tot}</span> puntos.`;$('checks').innerHTML='';$('hintbox').hidden=true;
+    acts([[v.loop?'Siguiente':'Nuevo comunicado','main',()=>newQSO(!!v.loop)]]);$('ptt').disabled=true;$('live').textContent='QSO terminado.';return;}
+  const st=stp(),c=S.ctx;$('stepn').textContent=`${v.name} · paso ${S.step+1} de ${v.steps.length}`;
+  $('task').textContent=typeof st.task==='function'?st.task(c):st.task;
+  $('checks').innerHTML=st.chk.map(k=>`<li>${esc(T[k].label)}</li>`).join('');$('hint').textContent=st.hint(c);$('hintbox').hidden=false;$('hintbox').open=false;
+  acts([]);$('typed').value='';
+  if(st.cor){const t=st.cor(c);if(t){log('dx',c.dx.call,t);$('dx').textContent=c.dx.call;await receive(t);}else{log('sys','','(silencio en la frecuencia)');$('live').textContent='Silencio. Tu turno.';}}
+  else{$('ptt').disabled=false;$('live').textContent='Tu turno.';}
+  acts([['Escuchar de nuevo','',()=>S.lastCor&&receive(S.lastCor)],['Saltar','',next]]);
+}
+function acts(list){const a=$('acts');a.innerHTML='';list.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=fn;a.appendChild(b);});}
+function evaluate(text){
+  const p=parse(text),st=stp(),res=st.chk.map(k=>T[k].test(p,S.ctx));const n=res.filter(Boolean).length;S.ok+=n;S.tot+=res.length;
+  [...$('checks').children].forEach((li,i)=>li.className=res[i]?'ok':'no');
+  log('me',S.ctx.me.call,text,`${n} de ${res.length}`);$('hintbox').open=n<res.length;
+  acts([['Seguir','main',next],['Reintentar','',()=>{S.ok-=n;S.tot-=res.length;[...$('checks').children].forEach(li=>li.className='');$('live').textContent='Probá de nuevo.';}],['Escuchar de nuevo','',()=>S.lastCor&&receive(S.lastCor)]]);
+  $('live').innerHTML=n===res.length?'<b>Perfecto.</b> Tocá Seguir.':'Mirá lo que faltó y reintentá o seguí.';
+}
+$('start').onclick=()=>{audioInit();if(ac&&ac.state==='suspended')ac.resume();if(window.speechSynthesis&&!tts){speechSynthesis.speak(new SpeechSynthesisUtterance(''));}S.on=true;noise(.012);newQSO();};
+$('send').onclick=()=>{const t=$('typed').value.trim();if(!t||!S.on||S.step<0||S.step>=sc().steps.length)return;$('typed').value='';evaluate(t);};
+$('typed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('send').click();}});
+
+/* PTT */
+function txUI(on){S.tx=on;$('ptt').classList.toggle('on',on);$('tx').textContent=on?'TX':'RX';$('tx').classList.toggle('on',on);meter(on?0:1);noise(on?0:.012);}
+function showLive(){$('live').innerHTML='<b>TX</b> '+esc((S.heard+' '+S.partial).trim()||'hablá ahora…');}
+let dictHooked=false;
+$('ptt').onclick=()=>{
+  if(S.step<0||S.step>=sc().steps.length)return;
+  if(!S.tx){S.heard='';S.partial='';
+    if(dict){if(!dictHooked){dictHooked=true;dict.onPartial(({text})=>{S.partial=text;if(S.tx)showLive();});dict.onFinal(({text})=>{S.heard+=' '+text;S.partial='';if(S.tx)showLive();});}
+      txUI(true);showLive();dict.start().catch(e=>{txUI(false);$('live').textContent='No se pudo usar el micrófono. Usá el campo de texto.';});}
+    else if(SR){try{let base='';const go=()=>{rec=new SR();rec.lang='es-AR';rec.continuous=true;rec.interimResults=true;
+      rec.onresult=e=>{let f='',i='';for(let k=0;k<e.results.length;k++){const r=e.results[k];r.isFinal?f+=r[0].transcript+' ':i+=r[0].transcript;}S.heard=base+f;S.partial=i;showLive();};
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){SR=null;micNote();txUI(false);$('live').textContent='Sin permiso de micrófono. Activalo en los ajustes del navegador o usá el campo de texto.';}};
+      rec.onend=()=>{if(S.tx&&!S.stopping){base=(S.heard+' '+S.partial).trim()+' ';S.partial='';try{go();}catch(e){}}};rec.start();};
+      S.stopping=false;go();txUI(true);showLive();}catch(e){$('live').textContent='No se pudo usar el micrófono.';}}
+  }else{finishTX();}
+};
+async function finishTX(){
+  $('ptt').disabled=true;
+  if(dict){try{await dict.stop();}catch(e){}}
+  else if(rec){S.stopping=true;await new Promise(r=>{const t=setTimeout(r,1500);rec.onend=()=>{clearTimeout(t);r();};try{rec.stop();}catch(e){r();}});}
+  txUI(false);$('ptt').disabled=false;const text=(S.heard+' '+S.partial).trim();
+  if(!text){$('live').textContent='No se escuchó nada. Probá de nuevo, más cerca del micrófono.';return;}
+  evaluate(text);
+}
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body></html>
